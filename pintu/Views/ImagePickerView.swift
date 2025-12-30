@@ -95,19 +95,18 @@ struct ImagePickerView: View {
                         if let image = selectedImage {
                             VStack(spacing: 16) {
                                 // Image preview
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(hex: "16213e"))
+                                Color(hex: "16213e")
                                     .frame(height: 150)
                                     .overlay(
                                         Group {
                                             if case .builtin(let name) = image {
                                                 Image(name)
                                                     .resizable()
-                                                    .aspectRatio(contentMode: .fill)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                                    .scaledToFill()
                                             }
                                         }
                                     )
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
 
                                 // Start button
                                 Button {
@@ -140,6 +139,7 @@ struct ImagePickerView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button {
@@ -171,27 +171,31 @@ struct ImageThumbnail: View {
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(hex: "16213e"))
-                    .aspectRatio(1, contentMode: .fit)
-
-                Image(imageName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color(hex: "e94560"), lineWidth: 4)
-
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title)
-                        .foregroundColor(Color(hex: "e94560"))
-                        .background(Circle().fill(.white))
-                        .offset(x: 40, y: -40)
+            Color(hex: "16213e")
+                .aspectRatio(1, contentMode: .fit)
+                .overlay(
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    Group {
+                        if isSelected {
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color(hex: "e94560"), lineWidth: 4)
+                        }
+                    }
+                )
+                .overlay(alignment: .topTrailing) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.title)
+                            .foregroundColor(Color(hex: "e94560"))
+                            .background(Circle().fill(.white))
+                            .padding(8)
+                    }
                 }
-            }
         }
         .buttonStyle(.plain)
     }

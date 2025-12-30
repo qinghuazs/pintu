@@ -13,7 +13,12 @@
       "mcp__serena__activate_project",
       "mcp__serena__get_symbols_overview",
       "Bash(git add:*)",
-      "Bash(git commit -m \"$\\(cat <<''EOF''\nfix\\(ImagePickerView\\): 修复选择图片界面的显示问题\n\n- 隐藏系统默认返回按钮，解决双返回按钮问题\n- 重构 ImageThumbnail 布局，修复预置图片显示错乱\n- 修复右侧预览图片溢出遮挡难度选择的问题\n\n🤖 Generated with [Claude Code]\\(https://claude.com/claude-code\\)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfix\\(ImagePickerView\\): 修复选择图片界面的显示问题\n\n- 隐藏系统默认返回按钮，解决双返回按钮问题\n- 重构 ImageThumbnail 布局，修复预置图片显示错乱\n- 修复右侧预览图片溢出遮挡难度选择的问题\n\n🤖 Generated with [Claude Code]\\(https://claude.com/claude-code\\)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "mcp__serena__find_file",
+      "mcp__serena__list_memories",
+      "mcp__serena__find_symbol",
+      "mcp__serena__search_for_pattern",
+      "mcp__serena__insert_after_symbol"
     ]
   }
 }

@@ -55,6 +55,7 @@ struct PuzzlePiece: Identifiable, Hashable {
 enum PuzzleImage: Hashable {
     case builtin(name: String)
     case custom(data: Data)
+    case userSaved(id: String)
 
     var displayName: String {
         switch self {
@@ -62,6 +63,8 @@ enum PuzzleImage: Hashable {
             return name
         case .custom:
             return "自定义图片"
+        case .userSaved(let id):
+            return "我的图片_\(id.prefix(8))"
         }
     }
 }

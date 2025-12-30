@@ -117,4 +117,97 @@ class ImageService {
     func cachedImage(forKey key: String) -> UIImage? {
         return imageCache.object(forKey: key as NSString)
     }
+
+
+    // MARK: - User Saved Images
+    
+    /// Directory for storing user saved images
+    private var userImagesDirectory: URL {
+        let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let userImagesDir = documentsDirectory.appendingPathComponent("UserImages", isDirectory: true)
+        
+        // Create directory if it doesn't exist
+        if !FileManager.default.fileExists(atPath: userImagesDir.path) {
+            try? FileManager.default.createDirectory(at: userImagesDir, withIntermediateDirectories: true)
+        }
+        
+        return userImagesDir
+    }
+    
+    /// Get all user saved image IDs
+    func getUserSavedImageIds() -> [String] {
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: userImagesDirectory.path) else {
+            return []
+        }
+        
+        return files
+            .filter { $0.hasSuffix(".jpg") || $0.hasSuffix(".png") }
+            .map { String($0.dropLast(4)) } // Remove extension
+            .sorted { $0 > $1 } // Sort by newest first (UUID contains timestamp)
+    }
+    
+    /// Save image from photo library to user images
+    func saveUserImage(_ data: Data) -> String? {
+        let imageId = UUID().uuidString
+        let fileURL = userImagesDirectory.appendingPathComponent("\(imageId).jpg")
+        
+        // Compress and save as JPEG
+        guard let image = UIImage(data: data),
+              let jpegData = image.jpegData(compressionQuality: 0.8) else {
+            return nil
+        }
+        
+        do {
+            try jpegData.write(to: fileURL)
+            return imageId
+        } catch {
+            print("Error saving user image: \(error)")
+            return nil
+        }
+    }
+    
+    /// Load user saved image by ID
+    func loadUserImage(id: String) -> UIImage? {
+        // Check cache first
+        let cacheKey = "user_\(id)"
+        if let cached = imageCache.object(forKey: cacheKey as NSString) {
+            return cached
+        }
+        
+        // Try loading with different extensions
+        for ext in ["jpg", "png"] {
+            let fileURL = userImagesDirectory.appendingPathComponent("\(id).\(ext)")
+            if let data = try? Data(contentsOf: fileURL),
+               let image = UIImage(data: data) {
+                // Cache and return
+                imageCache.setObject(image, forKey: cacheKey as NSString)
+                return image
+            }
+        }
+        
+        return nil
+    }
+    
+    /// Delete user saved image by ID
+    func deleteUserImage(id: String) -> Bool {
+        // Remove from cache
+        let cacheKey = "user_\(id)"
+        imageCache.removeObject(forKey: cacheKey as NSString)
+        
+        // Try deleting with different extensions
+        for ext in ["jpg", "png"] {
+            let fileURL = userImagesDirectory.appendingPathComponent("\(id).\(ext)")
+            if FileManager.default.fileExists(atPath: fileURL.path) {
+                do {
+                    try FileManager.default.removeItem(at: fileURL)
+                    return true
+                } catch {
+                    print("Error deleting user image: \(error)")
+                    return false
+                }
+            }
+        }
+        
+        return false
+    }
 }

@@ -71,6 +71,8 @@ class GameScene: SKScene {
             image = UIImage(named: name) ?? createPlaceholderImage()
         case .custom(let data):
             image = UIImage(data: data) ?? createPlaceholderImage()
+        case .userSaved(let id):
+            image = ImageService.shared.loadUserImage(id: id) ?? createPlaceholderImage()
         }
 
         // Generate puzzle pieces (image will be processed to fit puzzleArea)

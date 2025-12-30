@@ -1,5 +1,12 @@
 import UIKit
 
+/// Result of puzzle generation
+struct PuzzleGenerationResult {
+    let pieces: [PuzzlePieceData]
+    let actualImageSize: CGSize  // 实际处理后的图片尺寸
+    let pieceSize: CGSize        // 单个拼图块的原始尺寸（不含 padding）
+}
+
 /// Main puzzle engine coordinating piece generation and game logic
 class PuzzleEngine {
 
@@ -10,31 +17,34 @@ class PuzzleEngine {
     ///   - image: Source image
     ///   - difficulty: Game difficulty
     ///   - puzzleFrame: Frame where puzzle will be displayed
-    /// - Returns: Array of piece data ready for rendering
+    /// - Returns: PuzzleGenerationResult containing pieces and size info
     func generatePuzzle(
         from image: UIImage,
         difficulty: Difficulty,
         puzzleFrame: CGRect
-    ) -> [PuzzlePieceData] {
-        // Prepare image to fit puzzle area
-        let preparedImage = cutter.prepareImage(image, forSize: puzzleFrame.size)
+    ) -> PuzzleGenerationResult {
+        // 使用 aspect-fill 确保图片完全覆盖 puzzleFrame
+        let preparedImage = cutter.prepareImageAspectFill(image, forSize: puzzleFrame.size)
 
         // Cut into pieces
         let pieces = cutter.cutImage(preparedImage, difficulty: difficulty)
 
-        return pieces
+        let gridSize = difficulty.gridSize
+        let pieceSize = CGSize(
+            width: preparedImage.size.width / CGFloat(gridSize),
+            height: preparedImage.size.height / CGFloat(gridSize)
+        )
+
+        return PuzzleGenerationResult(
+            pieces: pieces,
+            actualImageSize: preparedImage.size,
+            pieceSize: pieceSize
+        )
     }
 
     /// Calculate the correct position for a piece in the puzzle area
-    /// - Parameters:
-    ///   - piece: Puzzle piece data
-    ///   - difficulty: Game difficulty
-    ///   - puzzleOrigin: Origin point of puzzle area
-    ///   - pieceSize: Display size of each piece
-    /// - Returns: Correct position for the piece center
     func correctPosition(
         for piece: PuzzlePieceData,
-        difficulty: Difficulty,
         puzzleOrigin: CGPoint,
         pieceSize: CGSize
     ) -> CGPoint {
@@ -44,11 +54,6 @@ class PuzzleEngine {
     }
 
     /// Generate random scattered positions for pieces
-    /// - Parameters:
-    ///   - count: Number of pieces
-    ///   - scatterArea: Area where pieces can be scattered
-    ///   - pieceSize: Size of each piece (for boundary checking)
-    /// - Returns: Array of random positions
     func generateScatteredPositions(
         count: Int,
         scatterArea: CGRect,
@@ -69,11 +74,6 @@ class PuzzleEngine {
     }
 
     /// Check if a piece is at its correct position
-    /// - Parameters:
-    ///   - currentPosition: Current piece position
-    ///   - correctPosition: Target correct position
-    ///   - threshold: Distance threshold for snapping
-    /// - Returns: True if piece should snap to correct position
     func shouldSnap(
         currentPosition: CGPoint,
         correctPosition: CGPoint,
@@ -87,35 +87,25 @@ class PuzzleEngine {
     }
 
     /// Check if all pieces are correctly placed
-    /// - Parameter pieces: Array of puzzle pieces
-    /// - Returns: True if puzzle is complete
     func isPuzzleComplete(_ pieces: [PuzzlePiece]) -> Bool {
         return pieces.allSatisfy { $0.isPlaced }
     }
 
     /// Get hint: find the next piece that should be placed
-    /// - Parameters:
-    ///   - pieces: Current puzzle pieces
-    ///   - prioritizeCorners: Whether to prioritize corner/edge pieces
-    /// - Returns: ID of the piece to highlight, nil if all placed
     func getNextHintPiece(from pieces: [PuzzlePiece], prioritizeCorners: Bool = true) -> Int? {
         let unplacedPieces = pieces.filter { !$0.isPlaced }
 
         guard !unplacedPieces.isEmpty else { return nil }
 
         if prioritizeCorners {
-            // First try corners
             if let corner = unplacedPieces.first(where: { isCornerPiece($0) }) {
                 return corner.id
             }
-
-            // Then edges
             if let edge = unplacedPieces.first(where: { isEdgePiece($0) }) {
                 return edge.id
             }
         }
 
-        // Return first unplaced piece
         return unplacedPieces.first?.id
     }
 

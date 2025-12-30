@@ -38,11 +38,13 @@ class PuzzlePieceNode: SKSpriteNode {
         // Create texture from piece image
         let texture = SKTexture(image: pieceData.image)
 
-        // Calculate display size maintaining aspect ratio
-        let aspectRatio = pieceData.extendedSize.width / pieceData.extendedSize.height
+        // 根据实际的 extendedSize / originalSize 比例计算显示尺寸
+        let scaleX = pieceData.extendedSize.width / pieceData.originalSize.width
+        let scaleY = pieceData.extendedSize.height / pieceData.originalSize.height
+
         let extendedDisplaySize = CGSize(
-            width: displaySize.width * 1.5,  // Account for tab extensions
-            height: displaySize.height * 1.5
+            width: displaySize.width * scaleX,
+            height: displaySize.height * scaleY
         )
 
         super.init(texture: texture, color: .clear, size: extendedDisplaySize)

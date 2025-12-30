@@ -73,32 +73,31 @@ class GameScene: SKScene {
             image = UIImage(data: data) ?? createPlaceholderImage()
         }
 
-        // Calculate piece size
+        // Generate puzzle pieces (image will be processed to fit puzzleArea)
+        let result = engine.generatePuzzle(
+            from: image,
+            difficulty: config.difficulty,
+            puzzleFrame: puzzleArea
+        )
+
+        // 使用实际处理后的尺寸计算每块拼图的显示尺寸
         let gridSize = config.difficulty.gridSize
         pieceDisplaySize = CGSize(
             width: puzzleArea.width / CGFloat(gridSize),
             height: puzzleArea.height / CGFloat(gridSize)
         )
 
-        // Generate puzzle pieces
-        let pieceDataArray = engine.generatePuzzle(
-            from: image,
-            difficulty: config.difficulty,
-            puzzleFrame: puzzleArea
-        )
-
         // Generate scattered positions
         let scatteredPositions = engine.generateScatteredPositions(
-            count: pieceDataArray.count,
+            count: result.pieces.count,
             scatterArea: scatterArea,
             pieceSize: pieceDisplaySize
         )
 
         // Create piece nodes
-        for (index, pieceData) in pieceDataArray.enumerated() {
+        for (index, pieceData) in result.pieces.enumerated() {
             let correctPos = engine.correctPosition(
                 for: pieceData,
-                difficulty: config.difficulty,
                 puzzleOrigin: CGPoint(x: puzzleArea.minX, y: puzzleArea.minY),
                 pieceSize: pieceDisplaySize
             )

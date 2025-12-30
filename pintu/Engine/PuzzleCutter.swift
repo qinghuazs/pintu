@@ -110,6 +110,37 @@ class PuzzleCutter {
         return maskedImage
     }
 
+    /// Prepare image for puzzle using aspect-fill (covers entire target area)
+    func prepareImageAspectFill(_ image: UIImage, forSize targetSize: CGSize) -> UIImage {
+        // Fix orientation
+        let fixedImage = fixImageOrientation(image)
+
+        // 直接使用目标尺寸，确保图片完全覆盖拼图区域
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        return renderer.image { _ in
+            // 计算 aspect-fill 的绘制区域
+            let imageAspect = fixedImage.size.width / fixedImage.size.height
+            let targetAspect = targetSize.width / targetSize.height
+
+            var drawRect: CGRect
+            if imageAspect > targetAspect {
+                // 图片更宽，裁剪左右
+                let height = targetSize.height
+                let width = height * imageAspect
+                let x = (targetSize.width - width) / 2
+                drawRect = CGRect(x: x, y: 0, width: width, height: height)
+            } else {
+                // 图片更高，裁剪上下
+                let width = targetSize.width
+                let height = width / imageAspect
+                let y = (targetSize.height - height) / 2
+                drawRect = CGRect(x: 0, y: y, width: width, height: height)
+            }
+
+            fixedImage.draw(in: drawRect)
+        }
+    }
+
     /// Prepare image for puzzle (resize if needed, ensure proper orientation)
     func prepareImage(_ image: UIImage, forSize targetSize: CGSize) -> UIImage {
         // Fix orientation

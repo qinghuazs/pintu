@@ -2,7 +2,14 @@
   "permissions": {
     "allow": [
       "mcp__serena__list_dir",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "WebSearch",
+      "WebFetch(domain:pixabay.com)",
+      "WebFetch(domain:mixkit.co)",
+      "Bash(curl:*)",
+      "Bash(ls:*)",
+      "Bash(file \"/Users/xingleiwang/Documents/wangxinglei/code/todo/pintu/pintu/Assets.xcassets/\"*.imageset/*.jpg)",
+      "Bash(xcodebuild:*)"
     ]
   }
 }

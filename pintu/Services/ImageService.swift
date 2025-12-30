@@ -1,4 +1,5 @@
 import UIKit
+import SwiftUI
 import PhotosUI
 
 /// Service for loading and caching images

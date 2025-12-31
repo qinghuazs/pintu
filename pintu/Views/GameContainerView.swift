@@ -49,7 +49,7 @@ struct GameContainerView: View {
                 // Hint overlay (show original image)
                 if showHintOverlay {
                     HintOverlay(
-                        imageName: config.image.displayName,
+                        puzzleImage: config.image,
                         onDismiss: { showHintOverlay = false }
                     )
                 }
@@ -222,7 +222,7 @@ struct PauseButton: View {
 
 /// Hint overlay showing original image
 struct HintOverlay: View {
-    let imageName: String
+    let puzzleImage: PuzzleImage
     let onDismiss: () -> Void
 
     var body: some View {
@@ -236,11 +236,35 @@ struct HintOverlay: View {
                     .font(.title2.weight(.bold))
                     .foregroundColor(.white)
 
-                Image(imageName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: 500, maxHeight: 400)
-                    .cornerRadius(12)
+                // Display image based on type
+                Group {
+                    switch puzzleImage {
+                    case .builtin(let name):
+                        Image(name)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                    case .userSaved(let id):
+                        if let uiImage = ImageService.shared.loadUserImage(id: id) {
+                            Image(uiImage: uiImage)
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                        } else {
+                            Text("图片加载失败")
+                                .foregroundColor(.white.opacity(0.5))
+                        }
+                    case .custom(let data):
+                        if let uiImage = UIImage(data: data) {
+                            Image(uiImage: uiImage)
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                        } else {
+                            Text("图片加载失败")
+                                .foregroundColor(.white.opacity(0.5))
+                        }
+                    }
+                }
+                .frame(maxWidth: 500, maxHeight: 400)
+                .cornerRadius(12)
 
                 Text("点击任意位置关闭")
                     .font(.caption)

@@ -9,6 +9,7 @@ struct GameContainerView: View {
     @State private var showPauseMenu = false
     @State private var showHintOverlay = false
     @State private var showCompletionView = false
+    @State private var gameScene: GameScene?
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
@@ -29,7 +30,7 @@ struct GameContainerView: View {
                     .padding(.top, 10)
 
                     // Game scene
-                    SpriteView(scene: createGameScene(size: CGSize(
+                    SpriteView(scene: getOrCreateGameScene(size: CGSize(
                         width: geometry.size.width,
                         height: geometry.size.height - 80
                     )))
@@ -73,7 +74,11 @@ struct GameContainerView: View {
         }
     }
 
-    private func createGameScene(size: CGSize) -> GameScene {
+    private func getOrCreateGameScene(size: CGSize) -> GameScene {
+        if let existingScene = gameScene {
+            return existingScene
+        }
+
         let scene = GameScene(size: size)
         scene.scaleMode = .resizeFill
         scene.gameConfig = config
@@ -82,6 +87,12 @@ struct GameContainerView: View {
             saveGameRecord()
             showCompletionView = true
         }
+
+        // Save reference for later use
+        DispatchQueue.main.async {
+            self.gameScene = scene
+        }
+
         return scene
     }
 
@@ -90,6 +101,9 @@ struct GameContainerView: View {
         showCompletionView = false
         gameState.reset()
         gameState.startTimer()
+
+        // Reset puzzle pieces to scattered positions
+        gameScene?.resetPuzzle()
     }
 
     private func saveGameRecord() {

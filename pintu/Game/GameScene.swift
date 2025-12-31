@@ -61,8 +61,50 @@ class GameScene: SKScene {
         addChild(border)
     }
 
+
+    /// Draw grid lines to show puzzle piece positions
+    private func drawGridLines(gridSize: Int) {
+        let cellWidth = puzzleArea.width / CGFloat(gridSize)
+        let cellHeight = puzzleArea.height / CGFloat(gridSize)
+
+        // Grid line style
+        let lineColor = UIColor(white: 1, alpha: 0.3)
+        let lineWidth: CGFloat = 1.0
+
+        // Draw vertical lines
+        for i in 1..<gridSize {
+            let x = puzzleArea.minX + cellWidth * CGFloat(i)
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: x, y: puzzleArea.minY))
+            path.addLine(to: CGPoint(x: x, y: puzzleArea.maxY))
+
+            let line = SKShapeNode(path: path)
+            line.strokeColor = lineColor
+            line.lineWidth = lineWidth
+            line.zPosition = -1 // Behind puzzle pieces
+            addChild(line)
+        }
+
+        // Draw horizontal lines
+        for i in 1..<gridSize {
+            let y = puzzleArea.minY + cellHeight * CGFloat(i)
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: puzzleArea.minX, y: y))
+            path.addLine(to: CGPoint(x: puzzleArea.maxX, y: y))
+
+            let line = SKShapeNode(path: path)
+            line.strokeColor = lineColor
+            line.lineWidth = lineWidth
+            line.zPosition = -1 // Behind puzzle pieces
+            addChild(line)
+        }
+    }
+
     private func setupPuzzle() {
         guard let config = gameConfig else { return }
+
+        // Draw grid lines for reference
+        drawGridLines(gridSize: config.difficulty.gridSize)
 
         // Load image
         let image: UIImage
